@@ -6,8 +6,8 @@ Spark positional index over `data/d1.txt … d10.txt`, then TF, DF/IDF, TF-IDF, 
 phrase queries ("customer service", "sales growth"), Boolean AND / AND NOT, cosine ranking.
 
 ## Requirements
-- JDK 17+ (team uses Temurin 21)
-- IntelliJ IDEA (open folder as Maven project) — Maven downloads Spark 4.0.1
+- JDK 25 (Temurin 25.0.3 or newer) — everyone on the same version
+- IntelliJ IDEA (open folder as Maven project) — Maven downloads Spark 4.2.1
 
 ## Run
 1. `PositionalIndexSpark` → writes `output/positional_index.txt`

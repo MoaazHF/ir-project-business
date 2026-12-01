@@ -1,20 +1,12 @@
 package com.team.ir;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
-/**
- * PART B-6..B-10 — phrase queries and Boolean AND / AND NOT.   Owner: Hazem
- *
- * Phrase = exact, contiguous: word[k+1] must be at position p + 1 of word[k] at p, same doc.
- * AND = intersection of the two phrase-match doc sets.  AND NOT = first set minus second set.
- * Ranking: AND uses all 4 terms (customer, service, sales, growth); AND NOT uses only the first phrase's terms.
- *
- * Check values: "customer service" -> d1 [1], d2 [1], d5 [1, 6], d10 [1]
- *               "sales growth"     -> d3 [1], d5 [4], d7 [4], d8 [1]
- *               AND -> d5 (0.6376);  AND NOT -> d1 > d2 > d10
- */
 public class QueryProcessor {
 
     private final Map<String, Map<String, List<Integer>>> index;
@@ -25,39 +17,118 @@ public class QueryProcessor {
         this.vectorSpace = vectorSpace;
     }
 
-    /** "customer service" -> ["customer", "service"]. */
     public static List<String> terms(String phrase) {
         return List.of(phrase.toLowerCase().trim().split("\\s+"));
     }
 
-    /** docId -> start positions of the phrase, docs sorted with IndexLoader.DOC_ORDER. */
     public Map<String, List<Integer>> phrase(String phrase) {
-        // TODO(Hazem)
-        throw new UnsupportedOperationException("TODO");
+        List<String> words = terms(phrase);
+        Map<String, List<Integer>> result = new TreeMap<>(IndexLoader.DOC_ORDER);
+
+        if (!index.containsKey(words.get(0))) return result;
+
+        for (String doc : index.get(words.get(0)).keySet()) {
+            boolean allWordsInDoc = true;
+            for (String word : words) {
+                if (!index.containsKey(word) || !index.get(word).containsKey(doc)) {
+                    allWordsInDoc = false;
+                }
+            }
+            if (!allWordsInDoc) continue;
+
+            List<Integer> starts = new ArrayList<>();
+            for (int position : index.get(words.get(0)).get(doc)) {
+                boolean match = true;
+                for (int wordIndex = 1; wordIndex < words.size(); wordIndex++) {
+                    List<Integer> positions = index.get(words.get(wordIndex)).get(doc);
+                    if (!positions.contains(position + wordIndex)) match = false;
+                }
+                if (match) starts.add(position);
+            }
+            if (!starts.isEmpty()) result.put(doc, starts);
+        }
+        return result;
     }
 
-    public static Set<String> and(Set<String> a, Set<String> b) {
-        // TODO(Hazem)
-        throw new UnsupportedOperationException("TODO");
+    public static Set<String> and(Set<String> first, Set<String> second) {
+        Set<String> result = new TreeSet<>(IndexLoader.DOC_ORDER);
+        for (String doc : first) if (second.contains(doc)) result.add(doc);
+        return result;
     }
 
-    public static Set<String> andNot(Set<String> a, Set<String> b) {
-        // TODO(Hazem)
-        throw new UnsupportedOperationException("TODO");
+    public static Set<String> andNot(Set<String> first, Set<String> second) {
+        Set<String> result = new TreeSet<>(IndexLoader.DOC_ORDER);
+        for (String doc : first) if (!second.contains(doc)) result.add(doc);
+        return result;
     }
 
-    /** Print matches (doc, start positions, token ranges like 1-2, 6-7), then query vector + ranking. */
     public void runPhrase(String phrase) {
-        // TODO(Hazem)
+        System.out.println();
+        System.out.println("Phrase query: \"" + phrase + "\"");
+        Map<String, List<Integer>> matches = phrase(phrase);
+        if (matches.isEmpty()) {
+            System.out.println("No matching documents");
+            return;
+        }
+        int phraseLength = terms(phrase).size();
+        for (String doc : matches.keySet()) {
+            System.out.print(doc + ": ");
+            for (int start : matches.get(doc)) {
+                System.out.print("position " + start + " (tokens " + start + "-"
+                        + (start + phraseLength - 1) + ")  ");
+            }
+            System.out.println();
+        }
+        System.out.println();
+        vectorSpace.printQueryVector(terms(phrase));
+        vectorSpace.printRanking(terms(phrase), matches.keySet());
     }
 
-    /** "p1 AND p2": print matching docs, then query vector + ranking using terms of both phrases. */
-    public void runAnd(String p1, String p2) {
-        // TODO(Hazem)
+    public void runAnd(String firstPhrase, String secondPhrase) {
+        System.out.println();
+        System.out.println("Boolean query: \"" + firstPhrase + "\" AND \"" + secondPhrase + "\"");
+        Set<String> firstMatches = phrase(firstPhrase).keySet();
+        Set<String> secondMatches = phrase(secondPhrase).keySet();
+        Set<String> result = and(firstMatches, secondMatches);
+        System.out.println("A = " + firstMatches);
+        System.out.println("B = " + secondMatches);
+        System.out.println("Result = " + result);
+        if (result.isEmpty()) return;
+        List<String> queryTerms = new ArrayList<>(terms(firstPhrase));
+        queryTerms.addAll(terms(secondPhrase));
+        System.out.println();
+        vectorSpace.printQueryVector(queryTerms);
+        vectorSpace.printRanking(queryTerms, result);
     }
 
-    /** "p1 AND NOT p2": print matching docs, then query vector + ranking using terms of p1 only. */
-    public void runAndNot(String p1, String p2) {
-        // TODO(Hazem)
+    public void runAndNot(String firstPhrase, String secondPhrase) {
+        System.out.println();
+        System.out.println("Boolean query: \"" + firstPhrase + "\" AND NOT \"" + secondPhrase + "\"");
+        Set<String> firstMatches = phrase(firstPhrase).keySet();
+        Set<String> secondMatches = phrase(secondPhrase).keySet();
+        Set<String> result = andNot(firstMatches, secondMatches);
+        System.out.println("A = " + firstMatches);
+        System.out.println("B = " + secondMatches);
+        System.out.println("Result = " + result);
+        if (result.isEmpty()) return;
+        List<String> queryTerms = terms(firstPhrase);
+        System.out.println();
+        vectorSpace.printQueryVector(queryTerms);
+        vectorSpace.printRanking(queryTerms, result);
+    }
+
+    public void explainDocs(String firstPhrase, String secondPhrase, List<String> docs) {
+        Map<String, List<Integer>> first = phrase(firstPhrase);
+        Map<String, List<Integer>> second = phrase(secondPhrase);
+        System.out.println();
+        System.out.println("Doc | " + firstPhrase + " | " + secondPhrase + " | AND | AND NOT");
+        for (String doc : docs) {
+            boolean inFirst = first.containsKey(doc);
+            boolean inSecond = second.containsKey(doc);
+            System.out.println(doc + " | " + (inFirst ? "yes " + first.get(doc) : "no")
+                    + " | " + (inSecond ? "yes " + second.get(doc) : "no")
+                    + " | " + (inFirst && inSecond ? "YES" : "no")
+                    + " | " + (inFirst && !inSecond ? "YES" : "no"));
+        }
     }
 }

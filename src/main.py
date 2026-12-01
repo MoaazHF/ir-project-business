@@ -10,7 +10,7 @@ OUTPUT_FILE = "output/positional_index.txt"
 
 
 def load(folder):
-    """Build everything for a dataset folder: positional index (PySpark) -> stats -> vector space -> queries."""
+    # index (Spark) -> TF/IDF -> TF-IDF vectors -> query processor
     index = positional_index.build(folder)
     positional_index.write(index, OUTPUT_FILE)
     stats = TermStats(index, positional_index.doc_ids(folder))
@@ -19,17 +19,17 @@ def load(folder):
 
 
 def print_tables(index, stats, vs):
-    positional_index.show(index)  
-    stats.print_tf()              
+    positional_index.show(index)
+    stats.print_tf()
     stats.print_weighted_tf()
     stats.print_df_idf()
-    vs.print_tf_idf()             
+    vs.print_tf_idf()
     vs.print_lengths()
     vs.print_normalized()
 
 
 def run_query(qp, query):
-    """B-6 .. B-10 (Hazem): term / phrase / p1 AND p2 / p1 AND NOT p2."""
+    # "x", "x y", "x AND y" or "x AND NOT y"; check AND NOT first
     if m := re.fullmatch(r"(.+?)\s+AND\s+NOT\s+(.+)", query, re.IGNORECASE):
         qp.run_and_not(m[1], m[2])
     elif m := re.fullmatch(r"(.+?)\s+AND\s+(.+)", query, re.IGNORECASE):

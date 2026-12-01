@@ -1,8 +1,3 @@
-"""GUI version of the IR application (cover sheet bonus: dataset import, query entry, mode selection).
-
-Usage:  python gui.py
-Same engine as main.py: the index is built with PySpark from the folder you choose.
-"""
 import contextlib
 import io
 import threading
@@ -20,14 +15,14 @@ class App(tk.Tk):
         super().__init__()
         self.title("PySpark Information Retrieval")
         self.geometry("1100x750")
-        self.engine = None  # (index, stats, vs, qp) after a successful build
+        self.engine = None  # (index, stats, vs, qp) once built
 
         top = ttk.Frame(self, padding=8)
         top.pack(fill="x")
         ttk.Label(top, text="Dataset folder:").pack(side="left")
         self.folder = tk.StringVar(value="data")
         ttk.Entry(top, textvariable=self.folder, width=60).pack(side="left", padx=4)
-        ttk.Button(top, text="Browse…", command=self.browse).pack(side="left")
+        ttk.Button(top, text="Browse...", command=self.browse).pack(side="left")
         self.build_btn = ttk.Button(top, text="Import & Build Index", command=self.build)
         self.build_btn.pack(side="left", padx=4)
         self.tables_btn = ttk.Button(top, text="Show Tables", command=self.show_tables, state="disabled")
@@ -50,7 +45,7 @@ class App(tk.Tk):
         self.q1.bind("<Return>", lambda e: self.search())
         self.q2.bind("<Return>", lambda e: self.search())
 
-        self.status = tk.StringVar(value="Choose a folder of .txt files and press “Import & Build Index”.")
+        self.status = tk.StringVar(value="Choose a folder of .txt files and press Import & Build Index.")
         ttk.Label(self, textvariable=self.status, padding=(8, 0)).pack(fill="x")
         self.out = tk.Text(self, font=("Courier", 10), wrap="none")
         self.out.pack(fill="both", expand=True, padx=8, pady=8)
@@ -70,7 +65,7 @@ class App(tk.Tk):
         self.out.insert("end", text)
 
     def capture(self, fn, *args):
-        """Run a printing function and return what it printed."""
+        # the engine prints its results, so grab stdout
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             fn(*args)
@@ -78,10 +73,11 @@ class App(tk.Tk):
 
     def build(self):
         folder = self.folder.get()
-        self.status.set(f"Building positional index of {folder} with PySpark…")
+        self.status.set(f"Building positional index of {folder} with PySpark...")
         self.build_btn.config(state="disabled")
 
-        def work():  # Spark runs in a thread so the window stays responsive
+        # Spark is slow to start, run it in a thread so the window does not freeze
+        def work():
             try:
                 engine = main.load(folder)
                 self.after(0, self.built, engine, folder)
@@ -116,10 +112,15 @@ class App(tk.Tk):
             self.status.set("Enter the query text first.")
             return
         if mode == "Term" and len(p1.split()) > 1:
-            self.status.set("Term mode takes one word — use Phrase for several words.")
+            self.status.set("Term mode takes one word. Use Phrase for several words.")
             return
-        run = {"AND": lambda: qp.run_and(p1, p2), "AND NOT": lambda: qp.run_and_not(p1, p2)}
-        self.show(self.capture(run.get(mode, lambda: qp.run_phrase(p1))))
+        if mode == "AND":
+            text = self.capture(qp.run_and, p1, p2)
+        elif mode == "AND NOT":
+            text = self.capture(qp.run_and_not, p1, p2)
+        else:
+            text = self.capture(qp.run_phrase, p1)
+        self.show(text)
 
 
 if __name__ == "__main__":

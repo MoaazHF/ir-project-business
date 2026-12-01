@@ -2,3 +2,5 @@ target/
 .idea/
 *.iml
 output/
+.venv/
+__pycache__/

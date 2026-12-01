@@ -5,13 +5,31 @@ Team: Moaaz · Mostafa · Marwan · Hazem · Mohammed
 Spark positional index over `data/d1.txt … d10.txt`, then TF, DF/IDF, TF-IDF, normalization,
 phrase queries ("customer service", "sales growth"), Boolean AND / AND NOT, cosine ranking.
 
+Full report (architecture, formulas, sample results): [docs/REPORT.md](docs/REPORT.md)
+
 ## Requirements
 - Python 3.12 (system Python, it has Tk for the GUI: `sudo apt install python3-tk` if missing), JDK 17+ (Spark runs on Java)
 - Setup once: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 
 ## Run from the repository root
-- CMD: `.venv/bin/python src/main.py [data_folder]` (default `data`)
-- GUI: `.venv/bin/python src/gui.py`, then click Browse folder and Import & Build Index, pick a mode (Term, Phrase, AND or AND NOT) and click Search
+- CMD: `.venv/bin/python src/main.py [source]` (default `data`)
+- GUI: `.venv/bin/python src/gui.py`, then click Browse folder (or paste a URL) and Import & Build Index, pick a mode (Term, Phrase, AND or AND NOT) and click Search
+
+`source` can be a local folder or an online one:
+- local: `data`, `test-data`, any folder of `.txt` files
+- GitHub folder: `https://github.com/MoaazHF/ir-project-business/tree/main/data` (repo must be public)
+- any `.zip` URL holding `.txt` files
+
+Online data is downloaded to a temp folder, then indexed the same way as a local folder.
+
+## Run online (Google Colab)
+```
+!git clone https://github.com/MoaazHF/ir-project-business.git
+%cd ir-project-business
+!pip install -r requirements.txt
+!python src/main.py data
+```
+Colab already has Java. The GUI needs a desktop, so use the CMD version there.
 
 Both build the positional index with PySpark from the chosen folder (every `.txt` file, any names),
 write `output/positional_index.txt`, show TF, weighted TF, DF/IDF, TF-IDF, lengths, normalized TF-IDF,

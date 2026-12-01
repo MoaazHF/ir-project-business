@@ -3,6 +3,7 @@ package com.team.ir;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * PART B-2, B-3 — TF, weighted TF, DF, IDF.                 Owner: Mostafa
@@ -28,46 +29,65 @@ public class TermStats {
 
     public List<String> docIds() { return docIds; }
 
+    /** Alias of docIds(): VectorSpace calls this name. */
+    public List<String> docs() { return docIds; }
+
     /** 1 + log10(rawTf) if rawTf > 0, else 0. Marwan also uses this for query terms. */
     public static double logTf(int rawTf) {
-        // TODO(Mostafa)
-        throw new UnsupportedOperationException("TODO");
+        return rawTf > 0 ? 1.0 + Math.log10(rawTf) : 0.0;
     }
 
     /** Raw count of term in doc = number of positions (0 if absent). */
     public int tf(String term, String doc) {
-        // TODO(Mostafa)
-        throw new UnsupportedOperationException("TODO");
+        Map<String, List<Integer>> postings = index.get(term);
+        if (postings == null || postings.get(doc) == null) return 0;
+        return postings.get(doc).size();
     }
 
     public double weightedTf(String term, String doc) {
-        // TODO(Mostafa)
-        throw new UnsupportedOperationException("TODO");
+        return logTf(tf(term, doc));
     }
 
     /** Number of documents containing the term. */
     public int df(String term) {
-        // TODO(Mostafa)
-        throw new UnsupportedOperationException("TODO");
+        Map<String, List<Integer>> postings = index.get(term);
+        return postings == null ? 0 : postings.size();
     }
 
     public double idf(String term) {
-        // TODO(Mostafa)
-        throw new UnsupportedOperationException("TODO");
+        int documentFrequency = df(term);
+        return documentFrequency == 0 ? 0.0 : Math.log10((double) docIds.size() / documentFrequency);
     }
 
     /** Table: rows = terms, columns = d1..d10, raw TF (zeros included). */
     public void printTf() {
-        // TODO(Mostafa)
+        printTable(false);
     }
 
     /** Same table with weighted TF. */
     public void printWeightedTf() {
-        // TODO(Mostafa)
+        printTable(true);
     }
 
     /** Table: term | DF | IDF. */
     public void printDfIdf() {
-        // TODO(Mostafa)
+        System.out.println("term  DF  IDF");
+        for (String term : terms()) {
+            System.out.printf(Locale.US, "%s  %d  %.4f%n", term, df(term), idf(term));
+        }
+    }
+
+    private void printTable(boolean weighted) {
+        System.out.print("term");
+        for (String doc : docIds) System.out.printf(Locale.US, "\t%s", doc);
+        System.out.println();
+        for (String term : terms()) {
+            System.out.print(term);
+            for (String doc : docIds) {
+                double value = weighted ? weightedTf(term, doc) : tf(term, doc);
+                System.out.printf(Locale.US, "\t%.4f", value);
+            }
+            System.out.println();
+        }
     }
 }

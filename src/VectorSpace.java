@@ -104,7 +104,7 @@ public class VectorSpace {
     }
 
     
-    public List> rank(List<String> queryTerms, Collection<String> docs) {
+    public List<Map.Entry<String, Double>> rank(List<String> queryTerms, Collection<String> docs) {
         Map<String, Double> normQuery = queryVector(queryTerms);
 
         List<String> docList = new ArrayList<>();
@@ -273,7 +273,7 @@ public class VectorSpace {
 
     
     public void printRanking(List<String> queryTerms, Collection<String> docs) {
-        List> ranked = rank(queryTerms, docs);
+        List<Map.Entry<String, Double>> ranked = rank(queryTerms, docs);
 
         System.out.println("Doc\tSimilarity");
         for (int i = 0; i < ranked.size(); i++) {

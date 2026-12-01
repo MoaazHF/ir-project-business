@@ -1,14 +1,3 @@
-"""Runs the whole IR application from the command line (CMD).   Owner: Moaaz
-
-Usage:  python main.py [data_folder]        (default: data)
-Builds the positional index of the folder with PySpark, prints all tables,
-then reads queries from the user until an empty line:
-    customer                                term search
-    customer service                        phrase query
-    customer service AND sales growth       Boolean AND
-    customer service AND NOT sales growth   Boolean AND NOT
-GUI version: python gui.py
-"""
 import re
 import sys
 
@@ -30,11 +19,11 @@ def load(folder):
 
 
 def print_tables(index, stats, vs):
-    positional_index.show(index)   # A + B-1  (Moaaz)
-    stats.print_tf()               # B-2, B-3 (Mostafa)
+    positional_index.show(index)  
+    stats.print_tf()              
     stats.print_weighted_tf()
     stats.print_df_idf()
-    vs.print_tf_idf()              # B-4, B-5 (Marwan)
+    vs.print_tf_idf()             
     vs.print_lengths()
     vs.print_normalized()
 

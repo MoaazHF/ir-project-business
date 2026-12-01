@@ -20,7 +20,6 @@ class QueryProcessor:
         for doc, positions in self.index[words[0]].items():
             starts = []
             for p in positions:
-                # word number k of the phrase must be at position p + k
                 if all(p + k in self.index[w].get(doc, []) for k, w in enumerate(words[1:], start=1)):
                     starts.append(p)
             if starts:

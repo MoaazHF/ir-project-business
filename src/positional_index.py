@@ -24,12 +24,10 @@ def _postings(pairs):
     postings = {}
     for doc_id, pos in pairs:
         postings.setdefault(doc_id, []).append(pos)
-    # Spark gives the pairs back in no particular order
     return {d: sorted(postings[d]) for d in sorted(postings, key=doc_key)}
 
 
 def build(folder):
-    # Spark workers must run the same Python and be able to import this file
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     src_dir = os.path.dirname(os.path.abspath(__file__))
     old_path = os.environ.get("PYTHONPATH")
@@ -39,8 +37,8 @@ def build(folder):
     spark.sparkContext.setLogLevel("ERROR")
     try:
         files = spark.sparkContext.wholeTextFiles(os.path.join(os.path.abspath(folder), "*.txt"))
-        index = (files.flatMap(_tokens)    # map: (term, (doc, position)) for every word
-                 .groupByKey()             # reduce: collect all pairs of one term
+        index = (files.flatMap(_tokens)
+                 .groupByKey()
                  .mapValues(_postings)
                  .sortByKey()
                  .collect())

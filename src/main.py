@@ -1,10 +1,10 @@
 import re
 import sys
 
-from ir import positional_index
-from ir.query_processor import QueryProcessor
-from ir.term_stats import TermStats
-from ir.vector_space import VectorSpace
+import positional_index
+from query_processor import QueryProcessor
+from term_stats import TermStats
+from vector_space import VectorSpace
 
 OUTPUT_FILE = "output/positional_index.txt"
 

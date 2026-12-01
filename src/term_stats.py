@@ -8,7 +8,7 @@ Check values: tf(customer, d10) = 2, weighted_tf = 1.3010,
 """
 import math
 
-from ir.table import print_table
+from table import print_table
 
 
 def log_tf(raw_tf):

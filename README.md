@@ -9,9 +9,9 @@ phrase queries ("customer service", "sales growth"), Boolean AND / AND NOT, cosi
 - Python 3.12 (system Python, it has Tk for the GUI: `sudo apt install python3-tk` if missing), JDK 17+ (Spark runs on Java)
 - Setup once: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 
-## Run — from this folder
-- CMD: `.venv/bin/python main.py [data_folder]` (default `data`)
-- GUI: `.venv/bin/python gui.py` → Browse folder → Import & Build Index → pick mode (Term / Phrase / AND / AND NOT) → Search
+## Run — from the repository root
+- CMD: `.venv/bin/python src/main.py [data_folder]` (default `data`)
+- GUI: `.venv/bin/python src/gui.py` → Browse folder → Import & Build Index → pick mode (Term / Phrase / AND / AND NOT) → Search
 
 Both build the positional index with PySpark from the chosen folder (every `.txt` file, any names),
 write `output/positional_index.txt`, show TF, weighted TF, DF/IDF, TF-IDF, lengths, normalized TF-IDF,
@@ -22,13 +22,13 @@ CMD query syntax: `customer` · `customer service` · `customer service AND sale
 ## Files and owners
 | File | Part | Owner |
 |---|---|---|
-| `ir/positional_index.py` | A — PySpark positional index | Moaaz |
-| `ir/term_stats.py` | B-2, B-3 — TF, weighted TF, DF, IDF | Mostafa |
-| `ir/vector_space.py` | B-4, B-5 — TF-IDF, lengths, normalized, cosine, ranking | Marwan |
-| `ir/query_processor.py` | B-6 … B-10 — term, phrase, AND, AND NOT | Hazem |
-| `main.py` | CMD app: runs everything, reads user queries | Moaaz |
-| `gui.py` | GUI app (bonus) | Moaaz |
-| `ir/table.py` | aligned table printing | Moaaz |
+| `src/positional_index.py` | A — PySpark positional index | Moaaz |
+| `src/term_stats.py` | B-2, B-3 — TF, weighted TF, DF, IDF | Mostafa |
+| `src/vector_space.py` | B-4, B-5 — TF-IDF, lengths, normalized, cosine, ranking | Marwan |
+| `src/query_processor.py` | B-6 … B-10 — term, phrase, AND, AND NOT | Hazem |
+| `src/main.py` | CMD app: runs everything, reads user queries | Moaaz |
+| `src/gui.py` | GUI app (bonus) | Moaaz |
+| `src/table.py` | aligned table printing | Moaaz |
 | `docs/` | report + screenshots (Part C) | Mohammed |
 
 ## Rules

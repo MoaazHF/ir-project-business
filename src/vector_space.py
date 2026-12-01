@@ -11,8 +11,8 @@ Check values: length(d1) = 0.4270, length(d2) = 0.7222
 import math
 from collections import Counter
 
-from ir.table import print_table
-from ir.term_stats import log_tf
+from table import print_table
+from term_stats import log_tf
 
 
 class VectorSpace:

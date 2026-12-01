@@ -42,6 +42,8 @@ def _postings(doc_positions):
 def build(folder):
     """Build the positional index of all .txt files in folder with PySpark."""
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)  # workers use the same Python as the driver
+    src_dir = os.path.dirname(os.path.abspath(__file__))
+    os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [src_dir, os.environ.get("PYTHONPATH")]))  # workers can import the src modules
     spark = SparkSession.builder.appName("PositionalIndex").master("local[*]").getOrCreate()  # all CPU cores
     spark.sparkContext.setLogLevel("ERROR")
     try:

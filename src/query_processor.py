@@ -9,7 +9,7 @@ Check values: "customer service" -> d1 [1], d2 [1], d5 [1, 6], d10 [1]
               "sales growth"     -> d3 [1], d5 [4], d7 [4], d8 [1]
               AND -> d5 (0.6376);  AND NOT -> d1 > d2 > d10
 """
-from ir.positional_index import doc_key
+from positional_index import doc_key
 
 
 def terms(phrase):

@@ -3,6 +3,7 @@ import os
 import re
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -27,7 +28,7 @@ def resolve(source):
     with urllib.request.urlopen(source) as r:
         zipfile.ZipFile(io.BytesIO(r.read())).extractall(tmp)
     if github:
-        return os.path.join(tmp, os.listdir(tmp)[0], sub)
+        return os.path.join(tmp, os.listdir(tmp)[0], urllib.parse.unquote(sub))
     return next(root for root, _, files in sorted(os.walk(tmp)) if any(f.endswith(".txt") for f in files))
 
 
@@ -62,7 +63,7 @@ def run_query(qp, query):
 
 
 def main():
-    folder = sys.argv[1] if len(sys.argv) > 1 else "data"
+    folder = sys.argv[1] if len(sys.argv) > 1 else "data/4. Business"
     index, stats, vs, qp = load(folder)
     print_tables(index, stats, vs)
     while True:

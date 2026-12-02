@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -83,8 +84,14 @@ class App(tk.Tk):
 
         data = ttk.LabelFrame(self, text="Dataset", padding=8)
         data.pack(fill="x", padx=10, pady=(10, 4))
-        self.folder = tk.StringVar(value="data")
-        ttk.Entry(data, textvariable=self.folder).pack(side="left", fill="x", expand=True)
+        self.folder = tk.StringVar()
+        # editable: pick a domain under data/, or type a path / URL
+        domains = sorted(os.path.join("data", d) for d in os.listdir("data")
+                                    if os.path.isdir(os.path.join("data", d))
+                                    and any(f.endswith(".txt") for f in os.listdir(os.path.join("data", d))))
+        self.box = box = ttk.Combobox(data, textvariable=self.folder, values=domains)
+        box.pack(side="left", fill="x", expand=True)
+        box.bind("<<ComboboxSelected>>", lambda e: self.build())
         ttk.Button(data, text="Browse...", command=self.browse).pack(side="left", padx=6)
         self.build_btn = ttk.Button(data, text="Import & Build Index", style="Accent.TButton",
                                     command=self.build)
@@ -121,7 +128,7 @@ class App(tk.Tk):
 
         bar = ttk.Frame(self, style="Status.TFrame", padding=(10, 4))
         bar.pack(fill="x", side="bottom")
-        self.status = tk.StringVar(value="Choose a folder of .txt files, or paste a .zip / GitHub folder URL, and press Import & Build Index.")
+        self.status = tk.StringVar(value="Pick a domain from the Dataset list, or browse / paste a .zip or GitHub folder URL and press Import & Build Index.")
         ttk.Label(bar, textvariable=self.status, style="Status.TLabel").pack(side="left")
         self.progress = ttk.Progressbar(bar, mode="indeterminate", length=160)
 
@@ -166,9 +173,13 @@ class App(tk.Tk):
             self.progress.stop()
             self.progress.pack_forget()
         self.build_btn.config(state="disabled" if on else "normal")
+        self.box.config(state="disabled" if on else "normal")
 
     def build(self):
-        folder = self.folder.get()
+        folder = self.folder.get().strip()
+        if not folder:
+            self.status.set("Pick a domain from the Dataset list first.")
+            return
         self.status.set(f"Building positional index of {folder} with PySpark...")
         self.busy(True)
 
